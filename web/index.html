@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>SuryaProof · Service desk</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="rail">
+    <a href="#" class="brand" aria-label="SuryaProof home" data-view="cases">
+      <span class="brand-mark" aria-hidden="true">✳</span>
+      <span>Surya<span>Proof</span></span>
+    </a>
+    <div id="rail-user" class="rail-user" hidden>
+      <span id="avatar" class="avatar" aria-hidden="true"></span>
+      <span class="identity"><strong id="identity-name"></strong><small id="identity-role"></small></span>
+      <form id="logout-form"><button class="ghost" type="submit">Sign out</button></form>
+    </div>
+  </div>
+  <main id="main" tabindex="-1">
+    <p id="feedback" class="feedback" role="status" aria-live="polite" hidden></p>
+    <section id="loading"><p>Loading workspace…</p></section>
+    <section id="login" class="login" hidden>
+      <div class="login-intro">
+        <div class="illustration" aria-hidden="true">
+          <div class="sun"></div>
+          <div class="panel"></div>
+        </div>
+        <h1>Solar service, documented.</h1>
+        <p>Track complaints, gather service evidence and prepare reviewed replies for rooftop solar installations.</p>
+      </div>
+      <div class="login-card">
+        <h2>Sign in to your workspace</h2>
+        <form id="login-form" class="stack">
+          <label>Username<input name="username" autocomplete="username" required></label>
+          <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+          <button type="submit" class="primary">Sign in</button>
+        </form>
+      </div>
+    </section>
+    <section id="workspace" hidden>
+      <nav class="crumb" aria-label="Workspace"><a href="#" data-view="cases">Service desk</a><span id="crumb-case" hidden></span></nav>
+      <section id="case-list">
+        <div class="page-head">
+          <div><h1>Complaints</h1><p>Check deadlines, assign evidence and send cases for review.</p></div>
+          <button id="new-case" class="primary" type="button">+ New complaint</button>
+        </div>
+        <div id="metrics" class="metrics" aria-label="Complaint summary"></div>
+        <div class="card queue">
+          <div class="queue-head">
+            <h2>Complaint queue</h2>
+            <div class="filters">
+              <label class="screenreader" for="search">Search cases</label>
+              <input id="search" type="search" placeholder="Search cases">
+              <label class="screenreader" for="status-filter">Filter by status</label>
+              <select id="status-filter">
+                <option value="">All statuses</option>
+                <option value="open">Open</option>
+                <option value="in_review">In review</option>
+                <option value="approved">Approved</option>
+                <option value="exported">Exported</option>
+                <option value="submitted">Submitted</option>
+              </select>
+            </div>
+          </div>
+          <div id="case-table"></div>
+        </div>
+      </section>
+      <section id="case-detail" hidden></section>
+    </section>
+  </main>
+  <dialog id="modal" aria-labelledby="modal-title">
+    <div class="modal-top"><h2 id="modal-title"></h2><button class="ghost" type="button" id="close-modal" aria-label="Close">×</button></div>
+    <div id="modal-content"></div>
+  </dialog>
+</body>
+</html>

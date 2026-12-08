@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["DOM", "DOM.Iterable", "ES2022"],
+    "noEmitOnError": true,
+    "outFile": "web/app.js"
+  },
+  "files": ["web/app.ts"]
+}

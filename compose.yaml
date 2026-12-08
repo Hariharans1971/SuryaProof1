@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: suryaproof
+      POSTGRES_USER: suryaproof
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your local .env}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U suryaproof -d suryaproof"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+  web:
+    build: .
+    environment:
+      DATABASE_URL: postgres://suryaproof:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your local .env}@db:5432/suryaproof?sslmode=disable
+      SURYA_DEMO_PASSWORD: ${SURYA_DEMO_PASSWORD:-}
+      SURYA_LISTEN: 0.0.0.0:8000
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+  worker:
+    build: .
+    command: ["worker"]
+    environment:
+      DATABASE_URL: postgres://suryaproof:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your local .env}@db:5432/suryaproof?sslmode=disable
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  database:

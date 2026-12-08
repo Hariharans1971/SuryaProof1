@@ -1,0 +1,6 @@
+{
+  "name": "suryaproof-web",
+  "private": true,
+  "scripts": {"build": "tsc -p tsconfig.json"},
+  "devDependencies": {"typescript": "5.9.3"}
+}
