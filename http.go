@@ -35,16 +35,18 @@ func storageError(w http.ResponseWriter, err error) {
 	log.Printf("request failed: %T", err)
 	fail(w, 500, "Could not complete this request.")
 }
+func decode(w http.ResponseWriter, r *http.Request, target any) bool {
+	r.Body = http.MaxBytesReader(w, r.Body, 32*1024)
+	if err := json.NewDecoder(r.Body).Decode(target); err != nil {
+		fail(w, 400, "Send a valid JSON request.")
+		return false
+	}
+	return true
+}
 func parse(w http.ResponseWriter, r *http.Request) (Command, bool) {
 	var command Command
-	r.Body = http.MaxBytesReader(w, r.Body, 32*1024)
-	decoder := json.NewDecoder(r.Body)
-	err := decoder.Decode(&command)
-	if err != nil {
-		fail(w, 400, "Send a valid JSON request.")
-		return command, false
-	}
-	return command, true
+	ok := decode(w, r, &command)
+	return command, ok
 }
 func key() string {
 	var random [32]byte
@@ -92,8 +94,8 @@ func csrf(r *http.Request) bool {
 func (a *App) actor(r *http.Request) (Actor, error) {
 	var actor Actor
 	err := a.db.QueryRow(r.Context(), `
- SELECT u.username,u.role,u.workspace FROM sessions s JOIN users u ON u.username=s.username
- WHERE s.id=$1 AND s.expires>now()`, digest([]byte(token(r, "surya_sid")))).Scan(&actor.Username, &actor.Role, &actor.Workspace)
+ SELECT u.username,u.role,u.workspace,COALESCE(NULLIF(u.workspace_name,''),u.workspace) FROM sessions s JOIN users u ON u.username=s.username
+ WHERE s.id=$1 AND s.expires>now()`, digest([]byte(token(r, "surya_sid")))).Scan(&actor.Username, &actor.Role, &actor.Workspace, &actor.WorkspaceName)
 	return actor, err
 }
 func (a *App) session(w http.ResponseWriter, r *http.Request) {
@@ -143,23 +145,9 @@ func (a *App) login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer tx.Rollback(ctx)
-	if _, err = tx.Exec(ctx, "DELETE FROM sessions WHERE id=$1 OR expires<=now()", digest([]byte(token(r, "surya_sid")))); err != nil {
-		storageError(w, err)
-		return
-	}
-	sid, check := key(), key()
-	if _, err = tx.Exec(ctx, "INSERT INTO sessions VALUES ($1,$2,now()+interval '8 hours')", digest([]byte(sid)), cmd.Username); err != nil {
-		storageError(w, err)
-		return
-	}
-	if err = tx.Commit(ctx); err != nil {
-		storageError(w, err)
-		return
-	}
-	a.cookie(w, "surya_sid", sid, 28800)
-	a.cookie(w, "surya_csrf", check, 28800)
-	reply(w, 200, map[string]string{"csrf": check})
+	a.finishAccount(w, r, tx, cmd.Username, 200)
 }
+
 func (a *App) logout(w http.ResponseWriter, r *http.Request) {
 	if !csrf(r) {
 		fail(w, 403, "Refresh the session.")

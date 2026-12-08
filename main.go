@@ -17,7 +17,7 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
-//go:embed schema.sql web/index.html web/style.css web/app.js
+//go:embed schema.sql web/index.html web/style.css web/app.js web/product.html
 var assets embed.FS
 
 type App struct {
@@ -110,7 +110,9 @@ func (a *App) seed(ctx context.Context) error {
 		if err != nil {
 			return err
 		}
-		if _, err = tx.Exec(ctx, "INSERT INTO users VALUES ($1,$2,'Synthetic installer',$1) ON CONFLICT DO NOTHING", role, hash); err != nil {
+		if _, err = tx.Exec(ctx, `INSERT INTO users(username,password,workspace,role) VALUES ($1,$2,'Synthetic installer',$1)
+ ON CONFLICT(username) DO UPDATE SET password=excluded.password
+ WHERE users.workspace='Synthetic installer' AND users.role=excluded.role AND $3`, role, hash, os.Getenv("SURYA_RESET_DEMO_PASSWORD") == "1"); err != nil {
 			return err
 		}
 	}
@@ -140,9 +142,16 @@ func (a *App) routes() http.Handler {
 	mux := http.NewServeMux()
 	web, _ := fs.Sub(assets, "web")
 	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.FS(web))))
-	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) { http.ServeFileFS(w, r, web, "index.html") })
+	for path, page := range productPages {
+		mux.HandleFunc("GET "+path, serveProduct(page))
+	}
+	for _, path := range []string{"/app", "/sign-in", "/sign-up"} {
+		mux.HandleFunc("GET "+path, func(w http.ResponseWriter, r *http.Request) { http.ServeFileFS(w, r, web, "index.html") })
+	}
 	mux.HandleFunc("GET /api/session", a.session)
 	mux.HandleFunc("POST /api/login", a.login)
+	mux.HandleFunc("POST /api/signup", a.signup)
+	mux.HandleFunc("POST /api/invites", a.auth(a.invite))
 	mux.HandleFunc("POST /api/logout", a.logout)
 	mux.HandleFunc("GET /api/cases", a.auth(a.list))
 	mux.HandleFunc("POST /api/cases", a.auth(a.create))

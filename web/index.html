@@ -11,10 +11,11 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="rail">
-    <a href="#" class="brand" aria-label="SuryaProof home" data-view="cases">
+    <a href="/" class="brand" aria-label="SuryaProof home" data-view="cases">
       <span class="brand-mark" aria-hidden="true">✳</span>
       <span>Surya<span>Proof</span></span>
     </a>
+    <nav class="rail-user" aria-label="Product"><a class="button ghost" href="/features">Features</a><a class="button ghost" href="/how-it-works">How it works</a></nav>
     <div id="rail-user" class="rail-user" hidden>
       <span id="avatar" class="avatar" aria-hidden="true"></span>
       <span class="identity"><strong id="identity-name"></strong><small id="identity-role"></small></span>
@@ -33,13 +34,27 @@
         <h1>Solar service, documented.</h1>
         <p>Track complaints, gather service evidence and prepare reviewed replies for rooftop solar installations.</p>
       </div>
-      <div class="login-card">
+      <div id="signin-card" class="login-card">
         <h2>Sign in to your workspace</h2>
         <form id="login-form" class="stack">
           <label>Username<input name="username" autocomplete="username" required></label>
           <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
           <button type="submit" class="primary">Sign in</button>
         </form>
+        <p class="account-switch">New to SuryaProof? <a href="/sign-up">Create account</a></p>
+      </div>
+      <div id="signup-card" class="login-card" hidden>
+        <h2>Create account</h2>
+        <p>Create a private workspace or join your team.</p>
+        <form id="signup-form" class="stack">
+          <label>Account type<select id="account-type"><option value="new">Create a workspace</option><option value="join">Join with a team invite</option></select></label>
+          <label id="workspace-field">Workspace name<input name="workspace" maxlength="100" required></label>
+          <label id="invite-field" hidden>Team invite code<input name="invite" maxlength="64" autocomplete="off" disabled></label>
+          <label>Username<input name="username" autocomplete="username" minlength="3" maxlength="40" pattern="[a-z0-9][a-z0-9._\-]{2,39}" title="Use lowercase letters, numbers, dots, underscores or hyphens." required></label>
+          <label>Password<input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="72" required></label>
+          <button type="submit" class="primary">Create account</button>
+        </form>
+        <p class="account-switch">Already have an account? <a href="/sign-in">Sign in</a></p>
       </div>
     </section>
     <section id="workspace" hidden>
@@ -47,7 +62,7 @@
       <section id="case-list">
         <div class="page-head">
           <div><h1>Complaints</h1><p>Check deadlines, assign evidence and send cases for review.</p></div>
-          <button id="new-case" class="primary" type="button">+ New complaint</button>
+          <div class="actions"><button id="invite-team" type="button">Invite teammate</button><button id="new-case" class="primary" type="button">+ New complaint</button></div>
         </div>
         <div id="metrics" class="metrics" aria-label="Complaint summary"></div>
         <div class="card queue">
@@ -62,6 +77,7 @@
                 <option value="open">Open</option>
                 <option value="in_review">In review</option>
                 <option value="approved">Approved</option>
+                <option value="queued">Export queued</option>
                 <option value="exported">Exported</option>
                 <option value="submitted">Submitted</option>
               </select>

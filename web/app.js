@@ -150,6 +150,8 @@ async function session() {
     viewState.ai = Boolean(data.ai);
     $("#loading").hidden = true;
     $("#login").hidden = Boolean(viewState.user);
+    $("#signin-card").hidden = location.pathname === "/sign-up";
+    $("#signup-card").hidden = location.pathname !== "/sign-up";
     $("#workspace").hidden = !viewState.user;
     $("#rail-user").hidden = !viewState.user;
     if (!viewState.user) {
@@ -157,10 +159,13 @@ async function session() {
         viewState.cases = [];
         return;
     }
+    if (location.pathname !== "/app")
+        history.replaceState(null, "", "/app" + location.hash);
     $("#identity-name").textContent = viewState.user.username;
-    $("#identity-role").textContent = viewState.user.role;
+    $("#identity-role").textContent = viewState.user.workspace + " · " + viewState.user.role;
     $("#avatar").textContent = viewState.user.username.slice(0, 1).toUpperCase();
     $("#new-case").hidden = viewState.user.role !== "coordinator";
+    $("#invite-team").hidden = viewState.user.role !== "coordinator";
     await route();
 }
 function renderMetrics() {
@@ -448,6 +453,56 @@ $("#login-form").addEventListener("submit", async (event) => {
         submit.disabled = false;
     }
 });
+$("#account-type").addEventListener("change", () => {
+    const joining = $("#account-type").value === "join";
+    for (const [id, active] of [["#workspace-field", !joining], ["#invite-field", joining]]) {
+        const label = $(id);
+        const input = label.querySelector("input");
+        label.hidden = !active;
+        input.disabled = !active;
+        input.required = active;
+    }
+});
+$("#signup-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    feedback();
+    const form = event.currentTarget;
+    const submit = form.querySelector("button");
+    submit.disabled = true;
+    try {
+        await api("/api/signup", objectFields(new FormData(form)));
+        form.reset();
+        await session();
+    }
+    catch (error) {
+        feedback(error.message, true);
+    }
+    finally {
+        submit.disabled = false;
+    }
+});
+$("#invite-team").addEventListener("click", () => {
+    $("#modal-title").textContent = "Invite a teammate";
+    const panel = element("div", "stack");
+    const description = element("p", "", "Create a one-time code for a technician or reviewer. It expires in 24 hours.");
+    const result = element("input", "team-code");
+    result.readOnly = true;
+    result.hidden = true;
+    result.setAttribute("aria-label", "Team invite code");
+    for (const role of ["technician", "reviewer"]) {
+        panel.append(button("Invite " + role, "", async () => {
+            const invite = await api("/api/invites", { role });
+            result.value = invite.code;
+            result.hidden = false;
+            result.focus();
+            result.select();
+        }));
+    }
+    panel.prepend(description);
+    panel.append(result);
+    $("#modal-content").replaceChildren(panel);
+    $("#modal").showModal();
+});
 $("#logout-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     const submit = event.currentTarget.querySelector("button");
@@ -457,8 +512,7 @@ $("#logout-form").addEventListener("submit", async (event) => {
         feedback();
         $("#case-detail").replaceChildren();
         $("#case-table").replaceChildren();
-        location.hash = "";
-        await session();
+        location.assign("/sign-in");
     }
     catch (error) {
         feedback(error.message, true);

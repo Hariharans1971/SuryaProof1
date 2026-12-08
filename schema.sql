@@ -22,3 +22,12 @@ CREATE TABLE IF NOT EXISTS exports (
  PRIMARY KEY (case_id, revision)
 );
 CREATE INDEX IF NOT EXISTS exports_pending ON exports(case_id,revision) WHERE NOT done AND NOT failed;
+
+ALTER TABLE users ADD COLUMN IF NOT EXISTS workspace_name text NOT NULL DEFAULT '';
+CREATE TABLE IF NOT EXISTS workspace_invites (
+ id text PRIMARY KEY,
+ workspace text NOT NULL,
+ workspace_name text NOT NULL,
+ role text NOT NULL CHECK (role IN ('technician','reviewer')),
+ expires timestamptz NOT NULL
+);

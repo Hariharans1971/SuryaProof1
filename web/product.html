@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="SuryaProof is a complaint response workspace for rooftop solar installers.">
+  <title>{{.Title}} · SuryaProof</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to content</a>
+  <header class="rail product-rail">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">✳</span><span>Surya<span>Proof</span></span></a>
+    <nav aria-label="Product">
+      <a href="/features">Features</a>
+      <a href="/how-it-works">How it works</a>
+      <a href="/how-its-built">How it’s built</a>
+    </nav>
+    <div class="rail-user">
+      <a class="button ghost" href="/sign-in">Sign in</a>
+      <a class="button product-cta" href="/sign-up">Create account</a>
+    </div>
+  </header>
+  <main id="main" class="product-main">
+    <section class="product-hero{{if not .Home}} product-hero-compact{{end}}">
+      <div>
+        {{if .Home}}<p class="product-kicker">Rooftop solar service desk</p>{{end}}
+        <h1>{{.Heading}}</h1>
+        <p>{{.Intro}}</p>
+        <div class="actions">
+          {{if eq .Title "How it’s built"}}
+          <a class="button primary" href="https://github.com/Hariharans1971/SuryaProof1">Explore GitHub</a>
+          <a class="button" href="https://github.com/Hariharans1971/SuryaProof1#readme">Read the setup guide</a>
+          {{else}}
+          <a class="button primary" href="/sign-up">Create account</a>
+          <a class="button" href="{{if eq .Title "How it works"}}/features{{else}}/how-it-works{{end}}">{{if eq .Title "How it works"}}See all features{{else}}See how it works{{end}}</a>
+          {{end}}
+        </div>
+      </div>
+      {{if .Home}}
+      <aside class="product-preview" aria-label="Example complaint">
+        <div class="preview-head"><span>Example complaint</span><span class="chip due-soon">Due soon</span></div>
+        <h2>Inverter shuts down</h2>
+        <p>Chennai · Demo installation</p>
+        <dl>
+          <div><dt>Notice</dt><dd>Deadline recorded</dd></div>
+          <div><dt>Visit notes</dt><dd>Reviewed</dd></div>
+          <div><dt>Inverter photo</dt><dd>Awaiting upload</dd></div>
+          <div><dt>Response packet</dt><dd>Pending approval</dd></div>
+        </dl>
+      </aside>
+      {{end}}
+    </section>
+    <section class="product-grid" aria-label="{{.Title}}">
+      {{range .Cards}}<article><h2>{{.Title}}</h2><p>{{.Body}}</p></article>{{end}}
+    </section>
+    <footer class="product-footer"><a href="/">SuryaProof</a><a href="/app">Open workspace</a><a href="https://github.com/Hariharans1971/SuryaProof1">Source on GitHub</a></footer>
+  </main>
+</body>
+</html>

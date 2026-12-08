@@ -96,7 +96,7 @@ func TestPostgresComplaintWorkflow(t *testing.T) {
 	if err = a.seed(ctx); err != nil {
 		t.Fatal(err)
 	}
-	if _, err = db.Exec(ctx, `INSERT INTO users SELECT 'outsider',password,'Outside','coordinator' FROM users WHERE username='coordinator'`); err != nil {
+	if _, err = db.Exec(ctx, `INSERT INTO users(username,password,workspace,role) SELECT 'outsider',password,'Outside','coordinator' FROM users WHERE username='coordinator'`); err != nil {
 		t.Fatal(err)
 	}
 	signIn := func(role string) *browser {
@@ -108,6 +108,42 @@ func TestPostgresComplaintWorkflow(t *testing.T) {
 	office, tech, reviewer, other := signIn("coordinator"), signIn("technician"), signIn("reviewer"), signIn("outsider")
 	office.get("/", 200)
 	office.get("/static/app.js", 200)
+	office.get("/features", 200)
+	office.get("/how-it-works", 200)
+	office.get("/how-its-built", 200)
+	office.get("/sign-in", 200)
+	office.get("/sign-up", 200)
+	office.get("/app", 200)
+	office.post("/api/invites", `{"role":"coordinator"}`, 400)
+	tech.post("/api/invites", `{"role":"reviewer"}`, 403)
+
+	newBrowser := func() *browser {
+		b := &browser{t, a.routes(), map[string]*http.Cookie{}}
+		b.get("/api/session", 200)
+		return b
+	}
+	account := newBrowser()
+	password := key()
+	account.post("/api/signup", fmt.Sprintf(`{"username":"new-owner","password":%q,"workspace":"Test shop","role":"reviewer"}`, password), 201)
+	fresh := decodeCase(t, account.post("/api/cases", `{"title":"Private complaint","installation":"New shop"}`, 201))
+	freshURL := fmt.Sprintf("/api/cases/%d", fresh.ID)
+	office.get(freshURL, 404)
+	unauth := &browser{t, a.routes(), map[string]*http.Cookie{}}
+	unauth.get(freshURL, 401)
+	unauth.post("/api/signup", "{}", 403)
+	var teamCode struct{ Code string }
+	if err := json.Unmarshal(account.post("/api/invites", `{"role":"reviewer"}`, 201), &teamCode); err != nil {
+		t.Fatal(err)
+	}
+	teammate := newBrowser()
+	teammate.post("/api/signup", fmt.Sprintf(`{"username":"new-reviewer","password":%q,"invite":%q}`, password, teamCode.Code), 201)
+	teammate.get(freshURL, 200)
+	teammate.post("/api/cases", `{"title":"Blocked","installation":"New shop"}`, 403)
+	newBrowser().post("/api/signup", fmt.Sprintf(`{"username":"second-reviewer","password":%q,"invite":%q}`, password, teamCode.Code), 400)
+	account.post("/api/logout", "{}", 200)
+	account.get(freshURL, 401)
+	account.post("/api/login", fmt.Sprintf(`{"username":"new-owner","password":%q}`, password), 200)
+	account.get(freshURL, 200)
 	c := decodeCase(t, office.post("/api/cases", `{"title":"Test inverter","installation":"Synthetic site","notice":"First notice","due":"2026-12-10T14:30"}`, 201))
 	path := fmt.Sprintf("/api/cases/%d", c.ID)
 	other.get(path, 404)

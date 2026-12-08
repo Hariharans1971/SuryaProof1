@@ -122,3 +122,30 @@ dialog::backdrop { background:#12292285 }
   .rail { padding-inline:.8rem }
   main { padding-inline:.8rem }
 }
+.product-rail { flex-wrap:wrap }
+.product-rail nav { display:flex; flex-wrap:wrap; gap:clamp(.5rem,2.5vw,1.5rem); align-items:center }
+.product-rail nav a { color:#eaf4ed; font-size:.94rem; text-decoration:none }
+.product-rail nav a:hover { text-decoration:underline }
+.product-cta { background:var(--amber); border-color:var(--amber); color:#162b2a }
+.product-cta:hover { background:#ffdc99 }
+.product-main { padding-top:clamp(1.25rem,4vw,3rem) }
+.product-hero { display:grid; grid-template-columns:1.1fr .9fr; align-items:center; gap:clamp(1.25rem,5vw,4rem); padding:clamp(1.3rem,5vw,4.25rem); border:1px solid #d5e2d4; border-radius:24px; background:linear-gradient(135deg,#f9faf3,#e7efe4) }
+.product-hero h1 { max-width:14ch; font-size:clamp(2.45rem,6vw,4.5rem) }
+.product-hero p { max-width:54ch; color:var(--muted); line-height:1.6 }
+.product-hero .product-kicker { font-size:.8rem; color:#28594a; font-weight:700; letter-spacing:.07em; text-transform:uppercase }
+.product-hero-compact { grid-template-columns:1fr }
+.product-hero-compact h1 { max-width:24ch }
+.product-preview { padding:1.3rem; border-radius:16px; background:white; border:1px solid #dce7de; box-shadow:0 10px 34px #163c2810 }
+.preview-head { display:flex; gap:.5rem; align-items:center; justify-content:space-between; margin-bottom:1rem; color:var(--muted); font-size:.87rem }
+.product-preview dl { margin:1rem 0 0 }
+.product-preview dl div { display:flex; justify-content:space-between; gap:.75rem; border-top:1px solid var(--line); padding:.7rem 0; font-size:.87rem }
+.product-preview dd { margin:0; text-align:right; color:var(--muted) }
+.product-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-top:1.5rem }
+.product-grid article { padding:1.25rem; border-radius:14px; background:white; border:1px solid var(--line) }
+.product-grid p { margin:0; color:var(--muted); line-height:1.6 }
+.product-footer { display:flex; flex-wrap:wrap; gap:1rem; margin-top:2rem; padding-top:1.25rem; border-top:1px solid var(--line) }
+.account-switch { margin:1rem 0 0 }
+.team-code { font-family:ui-monospace,monospace }
+@media(max-width:760px) { .product-hero { grid-template-columns:1fr } .product-grid { grid-template-columns:repeat(2,1fr) } }
+@media(max-width:470px) { .product-grid { grid-template-columns:1fr } .product-rail nav { order:3; width:100% } }
+@media(max-width:680px) { .rail { flex-wrap:wrap } }

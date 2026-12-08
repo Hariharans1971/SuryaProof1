@@ -54,9 +54,10 @@ type Packet struct {
 	URL      string `json:"url"`
 }
 type Actor struct {
-	Username  string `json:"username"`
-	Role      string `json:"role"`
-	Workspace string `json:"workspace"`
+	Username      string `json:"username"`
+	Role          string `json:"role"`
+	Workspace     string `json:"-"`
+	WorkspaceName string `json:"workspace"`
 }
 type Command struct {
 	Username     string

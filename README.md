@@ -27,10 +27,27 @@ Then start the database, web service and worker:
 
 ```powershell
 docker compose up --build -d
+```
+
+Open [SuryaProof](http://localhost:8000). Browse **Features**, **How it works**, and **How it’s built** from the public menu. Choose **Create account** to open a fresh workspace as coordinator, or choose **Sign in** for an existing account. An account uses a lowercase username and a password of at least 12 characters. It does not require an email address.
+ 
+As coordinator, use **Invite teammate** to generate a one-time code for either the technician or reviewer role. It expires after 24 hours. The teammate chooses **Create account → Join with a team invite** and creates their own credentials. New workspaces start with an empty complaint queue.
+
+### Optional shared demo
+
+Load the sample case if you want to try all three roles without provisioning a team:
+
+```powershell
 docker compose run --rm -e SURYA_ENABLE_DEMO=1 web seed
 ```
 
-Open [SuryaProof](http://localhost:8000). Sign in as `coordinator`, `technician`, or `reviewer`, each with your local `SURYA_DEMO_PASSWORD` value from `.env`. To read it privately in VS Code, use **Ctrl+P**, type `.env`, and open the file. Do not expose the demo port publicly.
+Sign in as `coordinator`, `technician`, or `reviewer` using your local `SURYA_DEMO_PASSWORD` value. If a previously seeded demo account still shows **Check your credentials**, explicitly sync the demo accounts to the current value:
+
+```powershell
+docker compose run --rm -e SURYA_ENABLE_DEMO=1 -e SURYA_RESET_DEMO_PASSWORD=1 web seed
+```
+
+The reset applies only to the three synthetic accounts. Existing personal accounts and case data are unaffected.
 
 1. Open the inverter case as coordinator and confirm its fictional notice details.
 2. As technician, attach `examples/demo-inverter.png` to the evidence request.
